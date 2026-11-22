@@ -59,6 +59,8 @@ docker compose up --build
 
 The backend has MVP database models, Alembic migrations, and request and response schemas for exercises, routines, workout sessions, sets, and user profiles. Session validation is implemented, but sign-in does not issue cookies yet. See the [interactive docs](http://localhost:8000/docs) for available routes.
 
+`POST /auth/register` accepts a username, email, and password (15–128 characters). It returns `201 Created` on success, `409 Conflict` if the username or email is already in use, or `422 Unprocessable Content` for invalid input.
+
 ### Exercise catalog
 
 `GET /exercises/` requires a valid session and returns a read-only list of catalog exercises. With no filters, it returns the full catalog.

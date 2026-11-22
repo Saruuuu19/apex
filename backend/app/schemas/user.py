@@ -1,9 +1,15 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.schemas.types import UsernameStr
+
+
+class UserCreate(BaseModel):
+    username: UsernameStr
+    email: EmailStr
+    password: str = Field(min_length=15, max_length=128)
 
 
 class UserResponse(BaseModel):
@@ -11,7 +17,7 @@ class UserResponse(BaseModel):
 
     id: UUID
     username: UsernameStr
-    email: str
+    email: EmailStr
     created_at: datetime
 
 class UserUpdate(BaseModel):
