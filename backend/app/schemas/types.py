@@ -16,6 +16,7 @@ UsernameStr = Annotated[
     ),
     AfterValidator(normalize_username),
 ]
+
 WeightDecimal = Annotated[Decimal, Field(max_digits=6, decimal_places=2)]
 RpeDecimal = Annotated[Decimal, Field(max_digits=3, decimal_places=1)]
 RepsInt = int

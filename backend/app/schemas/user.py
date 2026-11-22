@@ -12,6 +12,11 @@ class UserCreate(BaseModel):
     password: str = Field(min_length=15, max_length=128)
 
 
+class UserLogin(BaseModel):
+    identifier: UsernameStr | EmailStr
+    password: str
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
