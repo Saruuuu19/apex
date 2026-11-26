@@ -3,5 +3,9 @@
 .env.*
 **/__pycache__/
 .ruff_cache/
+.pytest_cache/
+.coverage*
+htmlcov/
+tests/
 *.db
 *.db-*

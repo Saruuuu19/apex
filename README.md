@@ -76,6 +76,22 @@ The backend has MVP database models, Alembic migrations, and request and respons
 
 The filters are optional and combine with AND. For example, `GET /exercises/?muscle_group=CHEST&equipment=DUMBBELL` lists dumbbell exercises whose primary muscle is the chest. Enum values are case-sensitive; invalid values return `422`, and a valid filter with no matches returns `[]`.
 
+### Run integration tests
+
+Start the dedicated PostgreSQL test database from the repository root:
+
+```bash
+docker compose --profile test up -d --wait db-test
+cd backend
+uv sync --locked
+uv run pytest
+uv run pytest --cov=app --cov-report=term-missing
+```
+
+The tests use FastAPI's synchronous `TestClient` (backed by HTTPX2 in the pinned version) and override only the database dependency. They exercise sessions, permissions, and the exercise catalog against `app_test` on `127.0.0.1:55432`. To use another PostgreSQL instance, set `TEST_DATABASE_URL` to a `postgresql+psycopg` URL pointing to an `app_test` database. The test user needs permission to create a schema.
+
+The fixtures create the test schema from SQLAlchemy models because the existing Alembic history is SQLite-specific. Each test rolls back its database changes. Stop the test database with `docker compose --profile test stop db-test` from the repository root.
+
 ## 🗺️ Roadmap
 
 - [x] SQLite configuration

@@ -7,12 +7,14 @@ Use Python 3.15+ and `uv`. Run these commands from `backend/`:
 - **Install:** `uv sync --locked`
 - **Dev server:** `uv run fastapi dev app/main.py` (docs at `http://localhost:8000/docs`)
 - **Smoke test:** `uv run python -c 'from fastapi.testclient import TestClient; from app.main import app; assert TestClient(app).get("/openapi.json").status_code == 200'`
+- **Integration tests:** `uv run pytest` (start the `db-test` Compose service first; see README)
+- **Coverage:** `uv run pytest --cov=app --cov-report=term-missing`
 - **Organize imports:** `uv run ruff check --select I --fix .`
 - **Fix lint:** `uv run ruff check --fix .`
 - **Apply migrations to the configured database:** `uv run alembic upgrade head`
 - **Inspect migrations:** `uv run alembic heads` and `uv run alembic current`
 
-Run both Ruff commands in that order after every change, even a one-line edit. There is no configured test suite, type checker, or frontend build yet. The smoke test checks that the API starts and serves OpenAPI; it does not validate feature behavior.
+Run both Ruff commands in that order after every change, even a one-line edit. There is no configured type checker or frontend build yet. The smoke test checks that the API starts and serves OpenAPI; it does not validate feature behavior.
 
 For schema changes, apply the migrations and check for drift on a fresh SQLite database:
 
@@ -32,6 +34,7 @@ Run Docker Compose commands from the repository root:
 - **Validate Compose config:** `docker compose config --quiet`
 - **Build the backend image:** `docker compose build backend`
 - **Run in Docker:** `docker compose up --build -d`
+- **Start the test database:** `docker compose --profile test up -d --wait db-test`
 - **Stop without deleting data:** `docker compose down`
 
 ## Project structure
