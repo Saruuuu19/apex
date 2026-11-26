@@ -1,7 +1,8 @@
 from datetime import datetime
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
 from app.schemas.types import UsernameStr
 
@@ -13,8 +14,10 @@ class UserCreate(BaseModel):
 
 
 class UserLogin(BaseModel):
-    identifier: UsernameStr | EmailStr
-    password: str
+    model_config = ConfigDict(extra="forbid")
+
+    identifier: UsernameStr | Annotated[EmailStr, AfterValidator(str.lower)]
+    password: str = Field(min_length=1, max_length=128)
 
 
 class UserResponse(BaseModel):
