@@ -27,21 +27,19 @@ POSTGRES_UNIQUE_VIOLATION = "23505"
 password_hasher = PasswordHash.recommended()
 DUMMY_PASSWORD_HASH = password_hasher.hash("unused login password")
 
+
 def verify_password(submitted_password: str, hashed_password: str) -> bool:
     return password_hasher.verify(submitted_password, hashed_password)
 
 
-@router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def register(
-    user: UserCreate,
-    db: Annotated[Session, Depends(get_db)]
-):
+@router.post(
+    "/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED
+)
+def register(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
     hashed_password = password_hasher.hash(user.password)
 
     account = User(
-        username = user.username,
-        email = user.email,
-        hashed_password = hashed_password
+        username=user.username, email=user.email, hashed_password=hashed_password
     )
 
     db.add(account)
@@ -60,6 +58,7 @@ def register(
             detail="Username or email already in use.",
         ) from exc
     return account
+
 
 @router.post("/login", response_model=UserResponse, status_code=status.HTTP_200_OK)
 def log_in(

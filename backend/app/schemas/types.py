@@ -11,9 +11,7 @@ def normalize_username(username: str) -> str:
 NameStr = Annotated[str, Field(max_length=100)]
 UsernameStr = Annotated[
     str,
-    StringConstraints(
-        strip_whitespace=True, max_length=50, pattern=r"^[A-Za-z0-9_]+$"
-    ),
+    StringConstraints(strip_whitespace=True, max_length=50, pattern=r"^[A-Za-z0-9_]+$"),
     AfterValidator(normalize_username),
 ]
 

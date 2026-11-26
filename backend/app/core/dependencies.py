@@ -41,7 +41,9 @@ def get_current_session(
         raise credentials_exception()
 
     now = datetime.now(UTC).replace(tzinfo=None)
-    absolute_expiry = session.created_at + timedelta(days=settings.SESSION_ABSOLUTE_DAYS)
+    absolute_expiry = session.created_at + timedelta(
+        days=settings.SESSION_ABSOLUTE_DAYS
+    )
     expires_at = min(session.expires_at, absolute_expiry)
     if expires_at <= now:
         raise credentials_exception()

@@ -34,6 +34,7 @@ HttpUrl = Annotated[
     AfterValidator(_validate_media_url_length),
 ]
 
+
 class ExerciseCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -41,10 +42,9 @@ class ExerciseCreate(BaseModel):
     exercise_type: ExerciseType
     primary_muscle: MuscleGroup
     secondary_muscles: list[MuscleGroup] = Field(
-        default_factory=list,
-        max_length=MAX_SECONDARY_MUSCLES
+        default_factory=list, max_length=MAX_SECONDARY_MUSCLES
     )
-    equipment : Equipment
+    equipment: Equipment
     media_url: HttpUrl | None = None
 
     @model_validator(mode="after")
@@ -54,6 +54,7 @@ class ExerciseCreate(BaseModel):
         if self.primary_muscle in self.secondary_muscles:
             raise ValueError("The primary muscle cannot also be a secondary muscle.")
         return self
+
 
 class ExerciseResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -70,6 +71,7 @@ class ExerciseResponse(BaseModel):
     @classmethod
     def normalize_secondary_muscles(cls, value):
         return [] if value is None else value
+
 
 @with_config(ConfigDict(extra="forbid"))
 class ExerciseUpdate(TypedDict, total=False):

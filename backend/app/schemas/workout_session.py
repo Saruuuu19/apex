@@ -8,6 +8,7 @@ from app.schemas.workout_exercise import WorkoutExerciseCreate, WorkoutExerciseR
 
 MAX_WORKOUT_EXERCISES = 50
 
+
 class WorkoutSessionCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -21,9 +22,10 @@ class WorkoutSessionCreate(BaseModel):
     def validate_exercise_order(
         cls, exercises: list[WorkoutExerciseCreate]
     ) -> list[WorkoutExerciseCreate]:
-        if len ({exercise.order for exercise in exercises}) != len(exercises):
+        if len({exercise.order for exercise in exercises}) != len(exercises):
             raise ValueError("Exercise order must be unique within a workout session.")
         return exercises
+
 
 class WorkoutSessionResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -35,6 +37,7 @@ class WorkoutSessionResponse(BaseModel):
     started_at: datetime
     completed_at: datetime | None = None
     workout_exercises: list[WorkoutExerciseResponse]
+
 
 class WorkoutSessionUpdate(BaseModel):
     model_config = ConfigDict(from_attributes=True)

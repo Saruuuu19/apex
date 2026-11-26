@@ -16,7 +16,9 @@ depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:
-    op.add_column("auth_sessions", sa.Column("created_at", sa.DateTime(), nullable=True))
+    op.add_column(
+        "auth_sessions", sa.Column("created_at", sa.DateTime(), nullable=True)
+    )
     op.add_column("auth_sessions", sa.Column("user_agent", sa.Text(), nullable=True))
     # Honor legacy expirations without giving sessions of unknown age a fresh window.
     op.execute(

@@ -28,6 +28,7 @@ class UserResponse(BaseModel):
     email: EmailStr
     created_at: datetime
 
+
 class UserUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
