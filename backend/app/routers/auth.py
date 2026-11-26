@@ -23,6 +23,7 @@ from app.schemas.user import UserCreate, UserLogin, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["User"])
 
+POSTGRES_UNIQUE_VIOLATION = "23505"
 password_hasher = PasswordHash.recommended()
 DUMMY_PASSWORD_HASH = password_hasher.hash("unused login password")
 
@@ -48,7 +49,11 @@ def register(
         db.commit()
     except IntegrityError as exc:
         db.rollback()
-        if getattr(exc.orig, "sqlite_errorcode", None) != SQLITE_CONSTRAINT_UNIQUE:
+        is_unique_violation = (
+            getattr(exc.orig, "sqlite_errorcode", None) == SQLITE_CONSTRAINT_UNIQUE
+            or getattr(exc.orig, "sqlstate", None) == POSTGRES_UNIQUE_VIOLATION
+        )
+        if not is_unique_violation:
             raise
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
