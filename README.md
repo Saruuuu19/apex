@@ -57,7 +57,16 @@ With Docker and Docker Compose installed, run this from the repository root:
 docker compose up --build
 ```
 
-The backend has MVP database models, Alembic migrations, and request and response schemas for exercises, routines, workout sessions, sets, and user profiles. Session validation is implemented, but sign-in does not issue cookies yet. The [interactive docs](http://localhost:8000/docs) are available, but feature routes and the frontend are not implemented yet.
+The backend has MVP database models, Alembic migrations, and request and response schemas for exercises, routines, workout sessions, sets, and user profiles. Session validation is implemented, but sign-in does not issue cookies yet. See the [interactive docs](http://localhost:8000/docs) for available routes.
+
+### Exercise catalog
+
+`GET /exercises/` requires a valid session and returns a read-only list of catalog exercises. With no filters, it returns the full catalog.
+
+- `muscle_group` matches the primary muscle only.
+- `equipment` matches the required equipment. Use `NONE` for exercises that need no equipment.
+
+The filters are optional and combine with AND. For example, `GET /exercises/?muscle_group=CHEST&equipment=DUMBBELL` lists dumbbell exercises whose primary muscle is the chest. Enum values are case-sensitive; invalid values return `422`, and a valid filter with no matches returns `[]`.
 
 ## 🗺️ Roadmap
 
@@ -78,6 +87,7 @@ The backend has MVP database models, Alembic migrations, and request and respons
 These design decisions describe planned behavior:
 
 - **RPE** is stored as `Numeric(3, 1)`, with one decimal place (for example, `8.5`).
+- **Exercise catalog** is predefined and read-only for users: they cannot create, update, or delete catalog exercises.
 - **Routines** will be publicly readable, but only their owners will be able to modify them.
 - **Workout sessions** will be private because they contain personal training data.
 - **Workout duration** is `completed_at - started_at`. The server records `completed_at` when the user finishes the workout; individual sets track only whether they are completed.
