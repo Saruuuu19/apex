@@ -34,7 +34,7 @@ It's also the **project that ties together everything I'm learning**: FastAPI ba
 | **Backend** | FastAPI · SQLAlchemy · Pydantic · Alembic migrations | API routes for core features |
 | **Database** | SQLite configured | PostgreSQL |
 | **Frontend** | — | React PWA |
-| **Auth** | — | Username/password · Google OAuth · Opaque database-backed sessions |
+| **Auth** | Username/password · Opaque database-backed sessions | Google OAuth |
 | **Tooling** | uv · Ruff · Docker | — |
 
 ## 🚀 Getting Started
@@ -57,9 +57,15 @@ With Docker and Docker Compose installed, run this from the repository root:
 docker compose up --build
 ```
 
-The backend has MVP database models, Alembic migrations, and request and response schemas for exercises, routines, workout sessions, sets, and user profiles. Session validation is implemented, but sign-in does not issue cookies yet. See the [interactive docs](http://localhost:8000/docs) for available routes.
+The backend has MVP database models, Alembic migrations, and request and response schemas for exercises, routines, workout sessions, sets, and user profiles. See the [interactive docs](http://localhost:8000/docs) for available routes.
 
 `POST /auth/register` accepts a username, email, and password (15–128 characters). It returns `201 Created` on success, `409 Conflict` if the username or email is already in use, or `422 Unprocessable Content` for invalid input.
+
+`POST /auth/login` accepts `identifier` (a username or email) and `password`. It returns `200 OK` with the user profile and a persistent `__Host-session` cookie for valid credentials, the same `401 Unauthorized` for an unknown account or incorrect password, and `422 Unprocessable Content` for an invalid body. Use HTTPS for requests that send the `Secure` cookie.
+
+`GET /auth/me` returns the signed-in user's profile or `401 Unauthorized` if the session is missing, invalid, or expired. When less than half the idle window remains, a valid session can be extended without changing its token. Configure the idle window and absolute limit with `SESSION_IDLE_DAYS` (default: 30) and `SESSION_ABSOLUTE_DAYS` (default: 90).
+
+`POST /auth/logout` revokes the supplied session and clears its cookie. It returns `204 No Content`, including when already signed out.
 
 ### Exercise catalog
 
