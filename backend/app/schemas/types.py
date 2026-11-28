@@ -1,12 +1,23 @@
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated
 
-from pydantic import AfterValidator, Field, StringConstraints
+from pydantic import AfterValidator, Field, PlainSerializer, StringConstraints
 
 
 def normalize_username(username: str) -> str:
     return username.strip().lower()
 
+
+def serialize_utc_datetime(value: datetime) -> datetime:
+    if value.utcoffset() is None:
+        return value.replace(tzinfo=UTC)
+    return value.astimezone(UTC)
+
+
+UtcDatetime = Annotated[
+    datetime, PlainSerializer(serialize_utc_datetime, when_used="json")
+]
 
 NameStr = Annotated[str, Field(max_length=100)]
 UsernameStr = Annotated[

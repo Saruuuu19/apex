@@ -1,5 +1,5 @@
 import secrets
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from sqlite3 import SQLITE_CONSTRAINT_UNIQUE
 from typing import Annotated
 
@@ -16,6 +16,7 @@ from app.core.sessions import (
     hash_session_token,
     set_session_cookie,
 )
+from app.core.time import utc_now
 from app.database import get_db
 from app.models.auth_session import AuthSession
 from app.models.user import User
@@ -94,7 +95,7 @@ def log_in(
         )
 
     token = secrets.token_urlsafe(32)
-    now = datetime.now(UTC).replace(tzinfo=None)
+    now = utc_now()
     lifetime_days = min(settings.SESSION_IDLE_DAYS, settings.SESSION_ABSOLUTE_DAYS)
     expires_at = now + timedelta(days=lifetime_days)
     db.add(

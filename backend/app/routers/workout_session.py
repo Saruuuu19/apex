@@ -1,4 +1,3 @@
-from datetime import UTC, datetime
 from sqlite3 import SQLITE_CONSTRAINT_UNIQUE
 from typing import Annotated
 from uuid import UUID
@@ -10,6 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
 
 from app.core.dependencies import get_current_user
+from app.core.time import utc_now
 from app.database import get_db
 from app.models import (
     Exercise,
@@ -279,7 +279,7 @@ def complete_workout_session(
                         status.HTTP_409_CONFLICT, f"Set {workout_set.id} is incomplete."
                     )
                 validate_completed_set(workout_set, status.HTTP_409_CONFLICT)
-        workout.completed_at = datetime.now(UTC).replace(tzinfo=None)
+        workout.completed_at = utc_now()
 
     response = WorkoutSessionResponse.model_validate(workout)
     db.commit()

@@ -1,12 +1,13 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from sqlalchemy import DateTime, ForeignKey, Index, Uuid, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from app.core.time import utc_now
 from app.database import Base
 
 if TYPE_CHECKING:
@@ -36,9 +37,7 @@ class WorkoutSession(Base):
     routine_id: Mapped[UUID | None] = mapped_column(
         Uuid(as_uuid=True), ForeignKey("routines.id"), nullable=True
     )
-    started_at: Mapped[datetime] = mapped_column(
-        DateTime(), default=lambda: datetime.now(UTC)
-    )  # Pendiente
+    started_at: Mapped[datetime] = mapped_column(DateTime(), default=utc_now)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(), nullable=True)
 
     user: Mapped[User] = relationship(back_populates="workout_sessions")

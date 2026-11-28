@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Response, status
@@ -12,6 +12,7 @@ from app.core.sessions import (
     hash_session_token,
     set_session_cookie,
 )
+from app.core.time import utc_now
 from app.database import get_db
 from app.models.auth_session import AuthSession
 from app.models.user import User
@@ -40,7 +41,7 @@ def get_current_session(
     if session is None:
         raise credentials_exception()
 
-    now = datetime.now(UTC).replace(tzinfo=None)
+    now = utc_now()
     absolute_expiry = session.created_at + timedelta(
         days=settings.SESSION_ABSOLUTE_DAYS
     )

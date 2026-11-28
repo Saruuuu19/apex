@@ -1,10 +1,9 @@
-from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
-from app.schemas.types import UsernameStr
+from app.schemas.types import UsernameStr, UtcDatetime
 
 NormalizedEmail = Annotated[EmailStr, AfterValidator(str.lower)]
 
@@ -28,7 +27,7 @@ class UserResponse(BaseModel):
     id: UUID
     username: UsernameStr
     email: EmailStr
-    created_at: datetime
+    created_at: UtcDatetime
 
 
 class UserUpdate(BaseModel):
