@@ -76,6 +76,18 @@ The backend has MVP database models, Alembic migrations, and request and respons
 
 The filters are optional and combine with AND. For example, `GET /exercises/?muscle_group=CHEST&equipment=DUMBBELL` lists dumbbell exercises whose primary muscle is the chest. Enum values are case-sensitive; invalid values return `422`, and a valid filter with no matches returns `[]`.
 
+### Routines
+
+| Endpoint | Access | Behavior |
+|----------|--------|----------|
+| `POST /routines/` | Signed in | Creates a routine with its planned exercises and sets (`201`). The session user becomes the owner. Unknown exercise IDs return `422`. |
+| `GET /routines/user/{user_id}` | Public | Lists a user's routines, including planned exercises and sets. Returns `[]` if there are no matches. |
+| `GET /routines/{routine_id}` | Public | Returns a routine with its planned exercises and sets. |
+| `PATCH /routines/{routine_id}` | Owner only | Updates the routine's `name`. |
+| `DELETE /routines/{routine_id}` | Owner only | Deletes the routine and its plan (`204`). Existing workouts are preserved. |
+
+Write requests without a valid session return `401`. Updating or deleting another user's routine returns `403`. Requests for a missing routine return `404`.
+
 ### Run integration tests
 
 Start the dedicated PostgreSQL test database from the repository root:
@@ -88,7 +100,7 @@ uv run pytest
 uv run pytest --cov=app --cov-report=term-missing
 ```
 
-The tests use FastAPI's synchronous `TestClient` (backed by HTTPX2 in the pinned version) and override only the database dependency. They exercise sessions, permissions, and the exercise catalog against `app_test` on `127.0.0.1:55432`. To use another PostgreSQL instance, set `TEST_DATABASE_URL` to a `postgresql+psycopg` URL pointing to an `app_test` database. The test user needs permission to create a schema.
+The tests use FastAPI's synchronous `TestClient` (backed by HTTPX2 in the pinned version) and override only the database dependency. They exercise sessions, permissions, the exercise catalog, and routines against `app_test` on `127.0.0.1:55432`. To use another PostgreSQL instance, set `TEST_DATABASE_URL` to a `postgresql+psycopg` URL pointing to an `app_test` database. The test user needs permission to create a schema.
 
 The fixtures create the test schema from SQLAlchemy models because the existing Alembic history is SQLite-specific. Each test rolls back its database changes. Stop the test database with `docker compose --profile test stop db-test` from the repository root.
 
@@ -112,7 +124,7 @@ These design decisions describe planned behavior:
 
 - **RPE** is stored as `Numeric(3, 1)`, with one decimal place (for example, `8.5`).
 - **Exercise catalog** is predefined and read-only for users: they cannot create, update, or delete catalog exercises.
-- **Routines** will be publicly readable, but only their owners will be able to modify them.
+- **Routines** are publicly readable; only their owners can modify or delete them.
 - **Workout sessions** will be private because they contain personal training data.
 - **Workout duration** is `completed_at - started_at`. The server records `completed_at` when the user finishes the workout; individual sets track only whether they are completed.
 - **Routine sets** can store planned reps, weight, and RPE. A routine needs at least one exercise, and every exercise needs at least one set, even if its targets are blank. Starting a routine will create separate workout sets so you can log what you actually did without changing the plan.
