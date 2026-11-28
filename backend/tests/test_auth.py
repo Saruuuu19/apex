@@ -10,8 +10,10 @@ from app.models import AuthSession, User
 
 
 def test_register_returns_public_profile_and_stores_password_hash(
-    client, credentials, session_factory
+    client, credentials, postgres_connection, session_factory
 ):
+    postgres_connection.exec_driver_sql("SET LOCAL TIME ZONE 'America/Los_Angeles'")
+    before_registration = datetime.now(UTC)
     response = client.post("/auth/register", json=credentials)
 
     assert response.status_code == 201
@@ -19,11 +21,15 @@ def test_register_returns_public_profile_and_stores_password_hash(
     assert set(profile) == {"id", "username", "email", "created_at"}
     assert profile["username"] == credentials["username"]
     assert profile["email"] == credentials["email"]
+    created_at = datetime.fromisoformat(profile["created_at"])
+    assert created_at.tzinfo == UTC
+    assert before_registration <= created_at <= datetime.now(UTC)
     assert SESSION_COOKIE_NAME not in response.cookies
 
     with session_factory() as db:
         user = db.get(User, UUID(profile["id"]))
         assert user.hashed_password.startswith("$argon2id$")
+        assert user.created_at == created_at.replace(tzinfo=None)
 
 
 @pytest.mark.parametrize(

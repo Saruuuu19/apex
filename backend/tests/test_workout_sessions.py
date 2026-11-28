@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
@@ -44,15 +45,24 @@ def add_exercise(client, workout_url, exercise_id, *, order=1, sets=()):
 
 
 def test_blank_workout_can_be_resumed_completed_and_deleted(
-    authenticated_client, registered_user, exercise_ids, session_factory
+    authenticated_client,
+    registered_user,
+    exercise_ids,
+    postgres_connection,
+    session_factory,
 ):
     client = authenticated_client
+    postgres_connection.exec_driver_sql("SET LOCAL TIME ZONE 'America/Los_Angeles'")
     active_url = f"{WORKOUTS}/active"
     active = client.get(active_url)
     assert active.status_code == 200
     assert active.headers["Cache-Control"] == "no-store"
     assert active.json() is None
+    before_start = datetime.now(UTC)
     workout = start_workout(client)
+    started_at = datetime.fromisoformat(workout["started_at"])
+    assert started_at.tzinfo == UTC
+    assert before_start <= started_at <= datetime.now(UTC)
     workout_url = f"{WORKOUTS}/{workout['id']}"
     assert workout["user_id"] == registered_user["id"]
     assert workout["routine_id"] is None
@@ -87,10 +97,13 @@ def test_blank_workout_can_be_resumed_completed_and_deleted(
         == 200
     )
 
+    before_completion = datetime.now(UTC)
     result = client.post(f"{workout_url}/complete")
     assert result.status_code == 200
     completed = result.json()
-    assert completed["completed_at"] is not None
+    completed_at = datetime.fromisoformat(completed["completed_at"])
+    assert completed_at.tzinfo == UTC
+    assert before_completion <= completed_at <= datetime.now(UTC)
     assert client.post(f"{workout_url}/complete").json() == completed
     assert client.get(workout_url).json() == completed
     assert client.get(active_url).json() is None
