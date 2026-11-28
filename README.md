@@ -139,13 +139,17 @@ The fixtures create the test schema from SQLAlchemy models because the existing 
 - [x] Database models (MVP)
 - [x] Initial Alembic migration
 - [x] Schemas for exercises, routines, workout sessions, sets, and user profiles
-- [ ] Username/password and Google OAuth authentication
-- [ ] API routes for exercises, routines, workout sessions, and user profiles
+- [x] Password sign-in by username or email, persistent sessions, and the current-user profile
+- [x] Exercise catalog API with muscle and equipment filters
+- [x] Routine API with public reads and owner-only writes
+- [x] Private workout logging, active session recovery, and session history listing
+- [x] PostgreSQL API integration tests
+- [ ] Google OAuth authentication
 - [ ] Frontend bootstrap (PWA)
-- [ ] History, PRs, and per-exercise progress
-- [ ] Migration to PostgreSQL
+- [ ] Workout history UI, personal records, and per-exercise progress
+- [ ] Migrate the application database from SQLite to PostgreSQL
 
-**Out of MVP scope (for now):** email/password login, AI-generated plans, social features, and push notifications.
+**Out of MVP scope (for now):** AI-generated plans, social features, and push notifications.
 
 ## 🧠 Design Decisions
 
