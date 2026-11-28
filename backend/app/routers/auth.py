@@ -32,10 +32,24 @@ def verify_password(submitted_password: str, hashed_password: str) -> bool:
     return password_hasher.verify(submitted_password, hashed_password)
 
 
+def registration_conflict() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail="Username or email already in use.",
+    )
+
+
 @router.post(
     "/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED
 )
 def register(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
+    # Accounts created before email normalization may still have mixed-case addresses.
+    existing_id = db.scalar(
+        select(User.id).where(func.lower(User.email) == user.email).limit(1)
+    )
+    if existing_id is not None:
+        raise registration_conflict()
+
     hashed_password = password_hasher.hash(user.password)
 
     account = User(
@@ -53,10 +67,7 @@ def register(user: UserCreate, db: Annotated[Session, Depends(get_db)]):
         )
         if not is_unique_violation:
             raise
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Username or email already in use.",
-        ) from exc
+        raise registration_conflict() from exc
     return account
 
 

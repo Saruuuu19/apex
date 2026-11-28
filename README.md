@@ -64,7 +64,7 @@ For an already running backend, apply migrations to its SQLite volume with
 
 The backend has MVP database models, Alembic migrations, and request and response schemas for exercises, routines, workout sessions, sets, and user profiles. See the [interactive docs](http://localhost:8000/docs) for available routes.
 
-`POST /auth/register` accepts a username, email, and password (15–128 characters). It returns `201 Created` on success, `409 Conflict` if the username or email is already in use, or `422 Unprocessable Content` for invalid input.
+`POST /auth/register` accepts a username, email, and password (15–128 characters). It stores email addresses in lowercase and checks for duplicates without regard to case. It returns `201 Created` on success, `409 Conflict` if the username or email is already in use, or `422 Unprocessable Content` for invalid input.
 
 `POST /auth/login` accepts `identifier` (a username or email) and `password`. It returns `200 OK` with the user profile and a persistent `__Host-session` cookie for valid credentials, the same `401 Unauthorized` for an unknown account or incorrect password, and `422 Unprocessable Content` for an invalid body. Use HTTPS for requests that send the `Secure` cookie.
 

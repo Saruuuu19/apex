@@ -50,6 +50,61 @@ def test_register_rejects_duplicate_account(
 
 
 @pytest.mark.parametrize(
+    "mixed_case_first", [True, False], ids=["mixed-first", "lower-first"]
+)
+def test_register_normalizes_email_and_rejects_case_variants(
+    client, credentials, session_factory, mixed_case_first
+):
+    lower_email = credentials["email"]
+    mixed_email = "Lifter@EXAMPLE.COM"
+    first_email, second_email = (
+        (mixed_email, lower_email) if mixed_case_first else (lower_email, mixed_email)
+    )
+
+    created = client.post("/auth/register", json=credentials | {"email": first_email})
+    assert created.status_code == 201
+    profile = created.json()
+    assert profile["email"] == lower_email
+    with session_factory() as db:
+        assert db.get(User, UUID(profile["id"])).email == lower_email
+
+    duplicate = client.post(
+        "/auth/register",
+        json=credentials | {"username": "another_lifter", "email": second_email},
+    )
+    assert duplicate.status_code == 409
+
+    for email in (first_email, second_email):
+        login = client.post(
+            "/auth/login",
+            json={"identifier": email, "password": credentials["password"]},
+        )
+        assert login.status_code == 200
+        assert login.json() == profile
+
+
+def test_register_rejects_email_already_stored_in_mixed_case(
+    client, credentials, registered_user, session_factory
+):
+    with session_factory() as db:
+        user = db.get(User, UUID(registered_user["id"]))
+        user.email = "Lifter@example.com"
+        db.commit()
+
+    duplicate = client.post(
+        "/auth/register", json=credentials | {"username": "another_lifter"}
+    )
+    assert duplicate.status_code == 409
+
+    login = client.post(
+        "/auth/login",
+        json={"identifier": credentials["email"], "password": credentials["password"]},
+    )
+    assert login.status_code == 200
+    assert login.json()["id"] == registered_user["id"]
+
+
+@pytest.mark.parametrize(
     ("field", "value"), [("email", "invalid"), ("password", "short")]
 )
 def test_register_validates_input(client, credentials, field, value):

@@ -6,17 +6,19 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
 from app.schemas.types import UsernameStr
 
+NormalizedEmail = Annotated[EmailStr, AfterValidator(str.lower)]
+
 
 class UserCreate(BaseModel):
     username: UsernameStr
-    email: EmailStr
+    email: NormalizedEmail
     password: str = Field(min_length=15, max_length=128)
 
 
 class UserLogin(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    identifier: UsernameStr | Annotated[EmailStr, AfterValidator(str.lower)]
+    identifier: UsernameStr | NormalizedEmail
     password: str = Field(min_length=1, max_length=128)
 
 
