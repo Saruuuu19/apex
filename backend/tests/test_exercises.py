@@ -28,6 +28,12 @@ def exercise_catalog(session_factory):
                     primary_muscle=MuscleGroup.LATS,
                     equipment=Equipment.DUMBBELL,
                 ),
+                Exercise(
+                    name="Cable lateral raise",
+                    exercise_type=ExerciseType.STRENGTH,
+                    primary_muscle=MuscleGroup.SIDE_DELTS,
+                    equipment=Equipment.CABLE,
+                ),
             ]
         )
         db.commit()
@@ -38,10 +44,16 @@ def test_list_exercises_returns_catalog(authenticated_client, exercise_catalog):
 
     assert response.status_code == 200
     exercises = {exercise["name"]: exercise for exercise in response.json()}
-    assert exercises.keys() == {"Dumbbell press", "Push-up", "Dumbbell row"}
+    assert exercises.keys() == {
+        "Dumbbell press",
+        "Push-up",
+        "Dumbbell row",
+        "Cable lateral raise",
+    }
     assert exercises["Dumbbell press"]["primary_muscle"] == "CHEST"
     assert exercises["Dumbbell press"]["secondary_muscles"] == ["TRICEPS"]
     assert exercises["Push-up"]["secondary_muscles"] == []
+    assert exercises["Cable lateral raise"]["equipment"] == "CABLE"
 
 
 @pytest.mark.parametrize(
@@ -49,11 +61,19 @@ def test_list_exercises_returns_catalog(authenticated_client, exercise_catalog):
     [
         ({"muscle_group": "CHEST"}, {"Dumbbell press", "Push-up"}),
         ({"equipment": "DUMBBELL"}, {"Dumbbell press", "Dumbbell row"}),
+        ({"equipment": "CABLE"}, {"Cable lateral raise"}),
         ({"equipment": "NONE"}, {"Push-up"}),
         ({"muscle_group": "CHEST", "equipment": "DUMBBELL"}, {"Dumbbell press"}),
         ({"muscle_group": "TRICEPS"}, set()),
     ],
-    ids=["muscle", "equipment", "no-equipment", "combined", "no-primary-muscle-match"],
+    ids=[
+        "muscle",
+        "dumbbell",
+        "cable",
+        "no-equipment",
+        "combined",
+        "no-primary-muscle-match",
+    ],
 )
 def test_list_exercises_filters_catalog(
     authenticated_client, exercise_catalog, params, names
