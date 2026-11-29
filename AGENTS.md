@@ -6,6 +6,7 @@ Use Python 3.15+ and `uv`. Run these commands from `backend/`:
 
 - **Install:** `uv sync --locked`
 - **Apply migrations to the configured database:** `uv run alembic upgrade head` (run before starting the API on a new database)
+- **Seed the exercise catalog:** `uv run python -m app.seed` (after applying migrations)
 - **Dev server:** `uv run fastapi dev app/main.py` (docs at `http://localhost:8000/docs`)
 - **Smoke test:** `uv run python -c 'from fastapi.testclient import TestClient; from app.main import app; assert TestClient(app).get("/openapi.json").status_code == 200'`
 - **Integration tests:** `uv run pytest` (start the `db-test` Compose service first; see README)
