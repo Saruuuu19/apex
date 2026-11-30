@@ -47,6 +47,7 @@ With Python 3.15+ and [uv](https://docs.astral.sh/uv/), run these commands from 
 cd backend
 uv sync --locked
 uv run alembic upgrade head
+uv run python -m app.seed
 uv run fastapi dev app/main.py
 ```
 
@@ -55,12 +56,12 @@ uv run fastapi dev app/main.py
 With Docker and Docker Compose installed, run this from the repository root:
 
 ```bash
-docker compose run --build --rm backend /app/.venv/bin/alembic upgrade head
-docker compose up
+docker compose up --build -d
 ```
 
-For an already running backend, apply migrations to its SQLite volume with
-`docker compose exec backend /app/.venv/bin/alembic upgrade head`.
+On each container start, the backend applies Alembic migrations and seeds the
+exercise catalog in its persistent SQLite volume before starting Uvicorn.
+If either step fails, the container exits without starting the API.
 
 The backend has MVP database models, Alembic migrations, and request and response schemas for exercises, routines, workout sessions, sets, and user profiles. See the [interactive docs](http://localhost:8000/docs) for available routes.
 

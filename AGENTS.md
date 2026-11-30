@@ -34,8 +34,7 @@ Run Docker Compose commands from the repository root:
 
 - **Validate Compose config:** `docker compose config --quiet`
 - **Build the backend image:** `docker compose build backend`
-- **Prepare the Docker database:** `docker compose run --build --rm backend /app/.venv/bin/alembic upgrade head`
-- **Run in Docker:** `docker compose up -d` after applying migrations
+- **Run in Docker:** `docker compose up --build -d` (the backend applies migrations and seeds the exercise catalog before starting the API)
 - **Start the test database:** `docker compose --profile test up -d --wait db-test`
 - **Stop without deleting data:** `docker compose down`
 
