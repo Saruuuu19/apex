@@ -11,6 +11,7 @@ class Equipment(StrEnum):
     DUMBBELL = "DUMBBELL"
     BARBELL = "BARBELL"
     KETTLEBELL = "KETTLEBELL"
+    CABLE = "CABLE"
     MACHINE = "MACHINE"
 
 
