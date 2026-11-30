@@ -118,7 +118,7 @@ EXERCISE_CATALOG: dict[str, tuple[MuscleGroup, Equipment, tuple[MuscleGroup, ...
     "Leg Press Horizontal": (
         MuscleGroup.QUADS,
         Equipment.MACHINE,
-        (MuscleGroup.GLUTES, MuscleGroup.HAMSTRINGS),
+        (MuscleGroup.GLUTES, MuscleGroup.ADDUCTORS),
     ),
 
     "Rear Delt Reverse Fly": (MuscleGroup.REAR_DELTS, Equipment.MACHINE, ()),
@@ -177,7 +177,7 @@ EXERCISE_CATALOG: dict[str, tuple[MuscleGroup, Equipment, tuple[MuscleGroup, ...
     ),
 
     "Machine Hip Adduction": (MuscleGroup.ADDUCTORS, Equipment.MACHINE, ()),
-    "Cable Hip Adduction": (MuscleGroup.ABDUCTORS, Equipment.CABLE, ()),
+    "Cable Hip Adduction": (MuscleGroup.ADDUCTORS, Equipment.CABLE, ()),
 
     # Exercises without variants in the catalog.
 
