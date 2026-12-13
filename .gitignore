@@ -24,3 +24,11 @@ htmlcov/
 
 # Personal development
 /DEV.md
+
+# Frontend: Node, Vite y TypeScript
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+*.tsbuildinfo
