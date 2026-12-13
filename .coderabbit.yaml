@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: "en-US"
+early_access: false
+
+reviews:
+  profile: "assertive"
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches:
+      - "dev"
+  path_filters:
+    - "!**/uv.lock"
+    - "!**/pnpm-lock.yaml"
+    - "!**/dist/**"
+    - "!**/*.db"
+  path_instructions:
+    - path: "backend/**/*.py"
+      instructions: |
+        Enforce Apex backend conventions:
+        - Use `app.*` imports and keep ORM models, Pydantic schemas, and routers separated.
+        - Prefer direct, simple code over unnecessary abstractions.
+        - Use Python `UUID` in type annotations and SQLAlchemy portable `Uuid` (never uppercase `UUID`) as column type.
+        - Store timestamps as timezone-naive UTC in `DateTime()` columns using `app.core.time.utc_now()`, and serialize API response timestamps with `UtcDatetime` (`Z`).
+        - Enforce authorization rules: routines are public to read and owner-only to write; workout sessions are strictly private to their owner, with at most one unfinished workout per user.
+        - Ensure all code, comments, and error messages are in English.
+    - path: "backend/migrations/versions/**"
+      instructions: |
+        - Never modify already-merged Alembic migrations; schema changes must be new revisions.
+        - Check that upgrades and downgrades are safe and compatible with SQLite (foreign keys enabled, portable `Uuid`).
+    - path: "frontend/src/**"
+      instructions: |
+        Enforce Apex frontend conventions:
+        - React 19, TypeScript, Vite, React Router, TanStack Query, and Tailwind CSS v4.
+        - Follow feature-based folder organization (`app/`, `features/<domain>/`, `components/`, `lib/`).
+        - Use `apiFetch` from `src/lib/api.ts` (which sends `credentials: 'include'`) for backend calls and `cn()` from `src/lib/utils.ts` for merging Tailwind classes.
+        - Avoid unused variables, dead code, or non-erasable TypeScript syntax (`erasableSyntaxOnly` is enabled).
+    - path: "compose.yaml"
+      instructions: |
+        - Flag destructive volume/database changes or exposed non-loopback ports.
+    - path: "backend/Dockerfile"
+      instructions: |
+        - Verify migrations and exercise catalog seeding run before starting Uvicorn and that builds use `--locked`.
+
+chat:
+  auto_reply: true
