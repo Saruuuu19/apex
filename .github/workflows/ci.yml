@@ -1,0 +1,125 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint, migrations, tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: app_test
+          POSTGRES_USER: apex_test
+          POSTGRES_PASSWORD: apex_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U apex_test -d app_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python 3.15
+        uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.15"
+          enable-cache: true
+          cache-dependency-glob: "backend/uv.lock"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Check import sorting (Ruff)
+        run: uv run ruff check --select I .
+
+      - name: Lint (Ruff)
+        run: uv run ruff check .
+
+      - name: Verify migrations and schema drift (SQLite)
+        env:
+          DATABASE_URL: sqlite:///${{ runner.temp }}/apex.db
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+
+      - name: API smoke test
+        run: >-
+          uv run python -c 'from fastapi.testclient import TestClient;
+          from app.main import app;
+          assert TestClient(app).get("/openapi.json").status_code == 200'
+
+      - name: Run PostgreSQL integration tests
+        run: uv run pytest
+
+  frontend:
+    name: Frontend (lint, typecheck, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (oxlint)
+        run: pnpm lint
+
+      - name: Typecheck and build
+        run: pnpm build
+
+  docker:
+    name: Docker (compose config and build)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose config
+        run: docker compose config --quiet
+
+      - name: Build backend image
+        run: docker compose build backend
